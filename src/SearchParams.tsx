@@ -1,36 +1,47 @@
-import { useContext, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Results from "./Results";
+import { FormEvent, useContext, useState } from "react";
 import AdoptedPetContext from "./AdoptedPetContext";
+import { PetAPIResponse } from "./APIResponseTypes";
+import fetchSearch, {
+  FetchRequestParams,
+  FetchSearchQueryKey,
+} from "./fetchSearch";
+import Results from "./Results";
+import { Animal } from "./types";
 import useBreedList from "./useBreedList";
-import fetchSearch from "./fetchSearch";
+
 const ANIMALS = ["bird", "cat", "dog", "rabbit", "reptile"];
 
 const SearchParams = () => {
-  const [requestParams, setRequestParams] = useState({
+  const [requestParams, setRequestParams] = useState<FetchRequestParams>({
     location: "",
-    animal: "",
+    animal: "" as Animal,
     breed: "",
   });
   const [adoptedPet] = useContext(AdoptedPetContext);
-  const [animal, setAnimal] = useState("");
+  const [animal, setAnimal] = useState<Animal>("" as Animal);
   const [breeds] = useBreedList(animal);
 
-  const results = useQuery(["search", requestParams], fetchSearch);
+  const results = useQuery<
+    PetAPIResponse,
+    Error,
+    PetAPIResponse,
+    FetchSearchQueryKey
+  >(["search", requestParams], fetchSearch);
   const pets = results?.data?.pets ?? [];
 
   return (
     <div className="search-params">
       <form
-        onSubmit={(e) => {
+        onSubmit={(e: FormEvent<HTMLFormElement>) => {
           e.preventDefault();
-          const formData = new FormData(e.target);
+          const formData = new FormData(e.currentTarget);
           const obj = {
-            animal: formData.get("animal") ?? "",
-            breed: formData.get("breed") ?? "",
-            location: formData.get("location") ?? "",
+            animal: formData.get("animal")?.toString() ?? "",
+            breed: formData.get("breed")?.toString() ?? "",
+            location: formData.get("location")?.toString() ?? "",
           };
-          setRequestParams(obj);
+          setRequestParams(obj as FetchRequestParams);
         }}
       >
         {adoptedPet ? (
@@ -49,10 +60,10 @@ const SearchParams = () => {
             id="animal"
             name="animal"
             onChange={(e) => {
-              setAnimal(e.target.value);
+              setAnimal(e.target.value as Animal);
             }}
             onBlur={(e) => {
-              setAnimal(e.target.value);
+              setAnimal(e.target.value as Animal);
             }}
           >
             <option />
