@@ -1,6 +1,11 @@
 import Pet from "./Pet";
+import { Pet as IPet } from "./types";
 
-const Results = ({ pets }) => {
+interface Props {
+  pets: IPet[];
+}
+
+const Results = ({ pets }: Props): JSX.Element => {
   return (
     <div className="search">
       {!pets.length ? (
