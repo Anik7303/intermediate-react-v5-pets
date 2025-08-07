@@ -1,6 +1,16 @@
 import { Link } from "react-router-dom";
+import { Animal } from "./types";
 
-const Pet = (props) => {
+interface Props {
+  id: number;
+  name: string;
+  animal: Animal;
+  breed: string;
+  location: string;
+  images: string[];
+}
+
+const Pet = (props: Props): JSX.Element => {
   const { name, animal, breed, images, location, id } = props;
 
   let hero = "http://pets-images.dev-apis.com/pets/none.jpg";
